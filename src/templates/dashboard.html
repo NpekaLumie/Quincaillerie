@@ -1,0 +1,765 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<script>
+  window.sessionTimeoutLogoutUrl = "{% url 'deconnexion' %}";
+</script>
+    <script src="{% static 'session_time.js' %}"></script>
+    <meta charset="UTF-8">
+    <title>Tableau de bord Amélioré</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+        }
+        .navbar-brand {
+            font-weight: 700;
+        }
+        .card {
+            border-radius: 0.75rem;
+            border: none;
+            overflow: hidden;
+            transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+        }
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 0.5rem 1rem rgba(0, 0, 0, 0.15) !important;
+        }
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid #e9ecef;
+        }
+        .section-header h2, .section-header h3 {
+            color: #343a40;
+            font-weight: 600;
+        }
+        .btn {
+            border-radius: 0.5rem;
+            font-weight: 500;
+            transition: all 0.2s ease-in-out;
+        }
+        .btn-primary, .btn-success {
+            background-color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-primary:hover, .btn-success:hover {
+            filter: brightness(110%);
+        }
+        .btn-outline-primary {
+            color: #007bff;
+            border-color: #007bff;
+        }
+        .btn-outline-primary:hover {
+            background-color: #007bff;
+            color: #fff;
+        }
+        .btn-outline-danger {
+            color: #dc3545;
+            border-color: #dc3545;
+        }
+        .btn-outline-danger:hover {
+            background-color: #dc3545;
+            color: #fff;
+        }
+        .modal-content {
+            border-radius: 0.75rem;
+        }
+        .modal-header {
+            border-bottom: none;
+            padding-bottom: 0;
+        }
+        .modal-footer {
+            border-top: none;
+            padding-top: 0;
+        }
+        .overview-card {
+            background: linear-gradient(45deg, #007bff, #0056b3);
+            color: white;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            box-shadow: 0 0.5rem 1rem rgba(0, 123, 255, 0.2);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+        .overview-card.categories {
+            background: linear-gradient(45deg, #28a745, #1e7e34); /* Green for Categories */
+            box-shadow: 0 0.5rem 1rem rgba(40, 167, 69, 0.2);
+        }
+        .overview-card.marchandise{
+         background: linear-gradient(35deg, #ff416c, #ff4b2b);
+        box-shadow: 0 0.5rem 1rem rgba(40, 167, 69, 0.2);
+        }
+        .overview-card.users {
+            background: linear-gradient(45deg, #ffc107, #d39e00); /* Yellow for Users */
+            box-shadow: 0 0.5rem 1rem rgba(255, 193, 7, 0.2);
+        }
+        .overview-card.partners {
+            background: linear-gradient(45deg, #17a2b8, #117a8b); /* Teal for Partners */
+            box-shadow: 0 0.5rem 1rem rgba(23, 162, 184, 0.2);
+        }
+        .overview-card h4 {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+        .overview-card .bi {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+        .overview-card p {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0;
+        }
+
+        /* Optional: Preloader styles */
+        #preloader {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #fff;
+            z-index: 9999;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .spinner-border {
+            width: 3rem;
+            height: 3rem;
+            color: #007bff;
+        }
+
+    </style>
+</head>
+<body class="bg-light">
+
+<div id="preloader">
+    <div class="spinner-border" role="status">
+        <span class="visually-hidden">Chargement...</span>
+    </div>
+</div>
+
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark sticky-top shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand" href="#">
+            <i class="bi bi-speedometer2 me-2"></i>Tableau de bord
+        </a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse" id="navbarNav">
+            <ul class="navbar-nav ms-auto">
+                <li class="nav-item">
+                    <a class="nav-link" href="#profile-section">Profil</a>
+                </li>
+
+                    <li class="nav-item">
+                        <a class="nav-link" href="#categories-section">Catégories</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#marchandises-section">Marchandises</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#ventes-section">Ventes</a>
+                    </li>
+                {% if request.user.is_staff %}
+                    <li class="nav-item">
+                        <a class="nav-link" href="#users-section">Utilisateurs</a>
+                    </li>
+                {% endif %}
+                <li class="nav-item">
+                    <a class="nav-link" href="#partners-section">Partenaires</a>
+                </li>
+                <li class="nav-item">
+                    <a class="nav-link btn btn-outline-light ms-lg-3" href="{% url 'deconnexion' %}">
+                        <i class="bi bi-box-arrow-right me-2"></i>Se déconnecter
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<div class="container py-5">
+
+    <section class="mb-5">
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="overview-card categories">
+                    <i class="bi bi-tag"></i>
+                    <h4>Catégories</h4>
+                    <p>{{ categories|length }}</p> {# Assuming 'categories' is a list/queryset #}
+                </div>
+            </div>
+
+            <div class="col-md-4">
+              <div class="overview-card">
+                <i class="bi bi-cash-coin"></i>
+                <h4>Ventes</h4>
+                <p>{{ ventes|length }}</p>
+              </div>
+            </div>
+            <div class="col-md-4">
+                <div class="overview-card marchandise">
+                    <i class="bi bi-box-seam"></i>
+                    <h4>Marchandises</h4>
+                    <p>{{ marchandises|length }}</p>
+                </div>
+            </div>
+            {% if request.user.is_staff%}
+            <div class="col-md-4">
+                <div class="overview-card users">
+                    <i class="bi bi-people"></i>
+                    <h4>Utilisateurs</h4>
+                    <p>{{ utilisateurs|length }}</p> {# Assuming 'utilisateurs' is a list/queryset #}
+                </div>
+            </div>
+            {% endif %}
+            <div class="col-md-4">
+                <div class="overview-card partners">
+                    <i class="bi bi-handshake"></i>
+                    <h4>Partenaires</h4>
+                    <p>{{ perss|length }}</p> {# Assuming 'perss' is a list/queryset #}
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="profile-section" class="mb-5">
+        <div class="section-header">
+            <h2 class="text-primary">Mon profil</h2>
+
+        {% if request.user.is_staff%}
+            <button class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#editUserModal">
+                <i class="bi bi-pencil-square me-2"></i> Modifier le profil
+            </button>
+        {% endif%}
+        </div>
+        <div class="card shadow p-4">
+            <div class="row">
+                <div class="col-md-6">
+                    <p class="mb-2"><strong>Nom :</strong> {{ utilisateur.username }}</p>
+                </div>
+                <div class="col-md-6">
+                    <p class="mb-2"><strong>Type de profil :</strong> {{ utilisateur.typeUser }}</p>
+                </div>
+                <div class="col-12">
+                    <p class="mb-0"><strong>Email :</strong> {{ utilisateur.email }}</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+
+{% if request.user.is_staff or request.user.typeUser == 'Magasinier' %}
+    <hr>
+
+    <section id="categories-section" class="mb-5">
+        <div class="section-header">
+            <h3 class="text-dark">Gestion des Catégories de Marchandises</h3>
+            <a href="{% url 'categorie' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle me-2"></i> Ajouter une catégorie
+            </a>
+        </div>
+
+        {% if categories %}
+            <div class="row g-4">
+                {% for categorie in categories %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title text-primary">{{ categorie.nom }}</h5>
+                                <div class="mt-auto d-flex justify-content-between pt-3 border-top">
+
+                                    {% if request.user.is_staff%}
+                                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editCategorie{{ categorie.id }}">
+                                        <i class="bi bi-pencil me-1"></i> Modifier
+                                    </button>
+                                        <form action="{% url 'deleteCategorie' categorie.id %}" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette catégorie ?');">
+                                            {% csrf_token %}
+                                            <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                <i class="bi bi-trash me-1"></i> Supprimer
+                                            </button>
+                                        </form>
+                                    {% endif%}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% if request.user.is_staff%}
+                        <div class="modal fade" id="editCategorie{{ categorie.id }}" tabindex="-1" aria-labelledby="editCategorieLabel{{ categorie.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="post" action="{% url 'updateCategorie' categorie.id %}">
+                                    {% csrf_token %}
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="editCategorieLabel{{ categorie.id }}">Modifier la catégorie</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label for="categorieNom{{ categorie.id }}" class="form-label">Nom de la catégorie</label>
+                                            <input type="text" name="nom" class="form-control" id="categorieNom{{ categorie.id }}" value="{{ categorie.nom }}" required>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                        <button type="submit" class="btn btn-success">Enregistrer les modifications</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                    {% endif%}
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center py-4">
+                <i class="bi bi-info-circle-fill me-2"></i> Aucune catégorie enregistrée pour le moment.
+            </div>
+        {% endif %}
+    </section>
+{% endif%}
+
+{% if request.user.is_staff%}
+    <hr>
+    <section id="users-section" class="mb-5">
+        <div class="section-header">
+            <h3 class="text-dark">Gestion des Utilisateurs</h3>
+            <a href="{% url 'inscription' %}" class="btn btn-success">
+                <i class="bi bi-person-plus me-2"></i> Ajouter un utilisateur
+            </a>
+        </div>
+
+        {% if utilisateurs %}
+            <div class="row g-4">
+                {% for utilisateur in utilisateurs %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title text-primary">{{ utilisateur.username }}</h5>
+                                <p class="card-text mb-1">
+                                    <strong>Type :</strong> <span class="badge bg-secondary">{{ utilisateur.typeUser }}</span>
+                                </p>
+                                <p class="card-text mb-3">
+                                    <strong>Email :</strong> {{ utilisateur.email }}
+                                </p>
+                                <div class="mt-auto d-flex justify-content-between pt-3 border-top">
+                                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editUtilisateur{{ utilisateur.id }}">
+                                        <i class="bi bi-pencil me-1"></i> Modifier
+                                    </button>
+                                    <form action="{% url 'deleteUtilisateur' utilisateur.id %}" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash me-1"></i> Supprimer
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="editUtilisateur{{ utilisateur.id }}" tabindex="-1" aria-labelledby="editUtilisateurLabel{{ utilisateur.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="post" action="{% url 'modifierProfil' utilisateur.id %}"> {# Assuming modifierProfil can handle specific user IDs #}
+                                    {% csrf_token %}
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="editUtilisateurLabel{{ utilisateur.id }}">Modifier l'utilisateur</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label for="userNom{{ utilisateur.id }}" class="form-label">Nom d'utilisateur</label>
+                                            <input type="text" name="nom" class="form-control" id="userNom{{ utilisateur.id }}" value="{{ utilisateur.username }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userType{{ utilisateur.id }}" class="form-label">Type d'utilisateur</label>
+                                            <select name="TypeUser" class="form-select" id="userType{{ utilisateur.id }}" required>
+                                                <option value="Magasinier" {% if utilisateur.typeUser == "Magasinier" %}selected{% endif %}>Magasinier</option>
+                                                <option value="Caissier" {% if utilisateur.typeUser == "Caissier" %}selected{% endif %}>Caissier</option>
+                                                <option value="Admin" {% if utilisateur.typeUser == "Admin" %}selected{% endif %}>Admin</option>
+                                            </select>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="userEmail{{ utilisateur.id }}" class="form-label">Email</label>
+                                            <input type="email" name="email" class="form-control" id="userEmail{{ utilisateur.id }}" value="{{ utilisateur.email }}">
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                        <button type="submit" class="btn btn-success">Enregistrer les modifications</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center py-4">
+                <i class="bi bi-info-circle-fill me-2"></i> Aucun utilisateur enregistré pour le moment.
+            </div>
+        {% endif %}
+    </section>
+
+{% endif%}
+    <hr>
+    <section id="partners-section" class="mb-5">
+        <div class="section-header">
+            <h3 class="text-dark">Gestion des Partenaires (Fournisseurs/Clients)</h3>
+            <a href="{% url 'typePersonne' %}" class="btn btn-success">
+                <i class="bi bi-person-plus me-2"></i> Ajouter une personne
+            </a>
+        </div>
+
+        {% if perss %}
+            <div class="row g-4">
+                {% for pers in perss %}
+                    <div class="col-lg-4 col-md-6">
+                        <div class="card shadow-sm h-100">
+                            <div class="card-body d-flex flex-column">
+                                <h5 class="card-title text-primary">{{ pers.nom }}</h5>
+                                <p class="card-text mb-1">
+                                    <strong>Type :</strong> <span class="badge bg-info text-dark">{{ pers.typePers }}</span>
+                                </p>
+                                <p class="card-text mb-1">
+                                    <strong>Email :</strong> {{ pers.email }}
+                                </p>
+                                <p class="card-text mb-3">
+                                    <strong>Téléphone :</strong> {{ pers.telephone }}
+                                </p>
+                                <div class="mt-auto d-flex justify-content-between pt-3 border-top">
+                                    <button class="btn btn-outline-primary btn-sm" data-bs-toggle="modal" data-bs-target="#editPers{{ pers.id }}">
+                                        <i class="bi bi-pencil me-1"></i> Modifier
+                                    </button>
+                                    <form action="{% url 'delete_pers' pers.id %}" method="post" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer ce partenaire ?');">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-outline-danger btn-sm">
+                                            <i class="bi bi-trash me-1"></i> Supprimer
+                                        </button>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="modal fade" id="editPers{{ pers.id }}" tabindex="-1" aria-labelledby="editPersLabel{{ pers.id }}" aria-hidden="true">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <form method="post" action="{% url 'modifier_pers' pers.id %}">
+                                    {% csrf_token %}
+                                    <div class="modal-header">
+                                        <h5 class="modal-title" id="editPersLabel{{ pers.id }}">Modifier la personne</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <div class="modal-body">
+                                        <div class="mb-3">
+                                            <label for="persNom{{ pers.id }}" class="form-label">Nom</label>
+                                            <input type="text" name="nom" class="form-control" id="persNom{{ pers.id }}" value="{{ pers.nom }}" required>
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="persEmail{{ pers.id }}" class="form-label">Email</label>
+                                            <input type="email" name="email" class="form-control" id="persEmail{{ pers.id }}" value="{{ pers.email }}">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="persTelephone{{ pers.id }}" class="form-label">Téléphone</label>
+                                            <input type="text" name="telephone" class="form-control" id="persTelephone{{ pers.id }}" value="{{ pers.telephone }}">
+                                        </div>
+                                        <div class="mb-3">
+                                            <label for="persType{{ pers.id }}" class="form-label">Type</label>
+                                            <select name="type" class="form-select" id="persType{{ pers.id }}" required>
+                                                <option value="Fournisseur" {% if pers.typePers == "Fournisseur" %}selected{% endif %}>Fournisseur</option>
+                                                <option value="Client" {% if pers.typePers == "Client" %}selected{% endif %}>Client</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="modal-footer">
+                                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                        <button type="submit" class="btn btn-success">Enregistrer les modifications</button>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                {% endfor %}
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center py-4">
+                <i class="bi bi-info-circle-fill me-2"></i> Aucun partenaire enregistré pour le moment.
+            </div>
+        {% endif %}
+    </section>
+    <hr>
+
+
+    <section id="marchandises-section" class="mb-5">
+        <div class="section-header">
+            <h3 class="text-dark">Gestion des Marchandises</h3>*
+            <a href="{% url 'add_marchandise' %}" class="btn btn-success">
+                <i class="bi bi-plus-circle me-2"></i> Ajouter une marchandise
+            </a>
+        </div>
+        {% if marchandises %}
+            <div class="table-responsive">
+                <table class="table table-striped table-hover shadow-sm rounded overflow-hidden">
+                    <thead class="bg-primary text-white">
+                        <tr>
+                            <th scope="col">Nom</th>
+                            <th scope="col">Catégorie</th>
+                            <th scope="col">PVU</th>
+                            <th scope="col">Date entrée</th>
+                            <th scope="col">Magasinier</th>
+                            <th scope="col">Fournisseur</th>
+                            <th scope="col">Quantité commandé</th>
+                            <th scope="col">Stock Restant</th>
+                            <th scope="col">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for marchandise in marchandises %}
+                            <tr>
+
+                                <td>{{ marchandise.nom }}</td>
+                                <td>{{ marchandise.categorie.nom }}</td> {# Assuming 'categorie' is a ForeignKey with a 'nom' field #}
+                                <td>{{ marchandise.prixUnitaire }} fcfa</td>
+                                <td>{{ marchandise.dateEntre|date:"d/m/Y" }}</td>
+                                <td>{{ marchandise.magasinier.username }} </td>
+                                <td>{{ marchandise.fournisseur.nom }} </td>
+                                <td>{{ marchandise.quantite }} </td>
+                                <td>{{ marchandise.stock_restant }} </td>
+                                <td>
+                                    <span class="badge bg-{% if marchandise.quantite <= 10 %}danger{% elif marchandise.quantite <= 50 %}warning{% else %}success{% endif %}">{{ marchandise.quantite }}</span>
+                                </td>
+                                <td>
+                                    {% if request.user.is_staff or request.user.typeUser == 'Magasinier'%}
+                                        <button class="btn btn-outline-primary btn-sm me-2" data-bs-toggle="modal" data-bs-target="#editMarchandise{{ marchandise.id }}">
+                                            <i class="bi bi-pencil me-1"></i> Modifier
+                                        </button>
+                                    {% endif %}
+                                    {% if request.user.is_staff %}
+                                        {% if marchandise.id %}
+                                            <form action="{% url 'deleteMarchandise' marchandise.id %}" method="post" class="d-inline" onsubmit="return confirm('Êtes-vous sûr de vouloir supprimer cette marchandise ?');">
+                                                {% csrf_token %}
+                                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                    <i class="bi bi-trash me-1"></i> Supprimer
+                                                </button>
+                                            </form>
+                                        {% else %}
+                                            <span class="text-danger">ID manquant</span>
+                                        {% endif %}
+                                    {% endif %}
+                                </td>
+                            </tr>
+
+                            <div class="modal fade" id="editMarchandise{{ marchandise.id }}" tabindex="-1" aria-labelledby="editMarchandiseLabel{{ marchandise.id }}" aria-hidden="true">
+                                <div class="modal-dialog">
+                                    <div class="modal-content">
+                                        {% if marchandise.id %}
+                                           <form method="post" action="{% url 'modifierMarchandise' marchandise.id %}">
+                                            {% csrf_token %}
+                                            <div class="modal-header">
+                                                <h5 class="modal-title" id="editMarchandiseLabel{{ marchandise.id }}">Modifier la marchandise</h5>
+                                                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                            </div>
+                                            <div class="modal-body">
+                                                <div class="mb-3">
+                                                    <label for="marchandiseNom{{ marchandise.id }}" class="form-label">Nom</label>
+                                                    <input type="text" name="nom" class="form-control" id="marchandiseNom{{ marchandise.id }}" value="{{ marchandise.nom }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="marchandiseCategorie{{ marchandise.id }}" class="form-label">Catégorie</label>
+                                                    <select name="categorie" class="form-select" id="marchandiseCategorie{{ marchandise.id }}" required>
+                                                        {% for cat in categories %} {# Assuming 'categories' are passed to context #}
+                                                            <option value="{{ cat.id }}" {% if cat.id == marchandise.categorie.id %}selected{% endif %}>{{ cat.nom }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="marchandisePrix{{ marchandise.id }}" class="form-label">Prix Unitaire</label>
+                                                    <input type="number" step="0.01" name="prix" class="form-control" id="marchandisePrix{{ marchandise.id }}" value="{{ marchandise.prixUnitaire }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="marchandiseMagasinier{{ marchandise.id }}" class="form-label">Magasinier </label>
+                                                    <select name="magasinier" class="form-select" id="marchandiseMagasinier{{ marchandise.id }}" required>
+                                                        {% for mag in magasiniers %} {# Assuming 'categories' are passed to context #}
+                                                            <option value="{{ mag.id }}" {% if mag.id == marchandise.magasinier.id %}selected{% endif %}>{{ mag.nom }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="marchandiseFournisseur{{ marchandise.id }}" class="form-label">Fournisseur </label>
+                                                    <select name="fournisseur" class="form-select" id="marchandiseFournisseur{{ marchandise.id }}" required>
+                                                        {% for four in fournisseurs %} {# Assuming 'categories' are passed to context #}
+                                                            <option value="{{ four.id }}" {% if four.id == marchandise.fournisseur.id %}selected{% endif %}>{{ four.nom }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                    <label for="Fournisseur">Fournisseur :</label>
+                                                     <select name="fournisseur" id="Fournisseur">
+                                                        <option value="">-- Sélectionner un fournisseur --</option>
+                                                        {% for fournisseur in fournisseurs %}
+                                                            <option value="{{ fournisseur.id }}">{{ fournisseur.nom }}</option>
+                                                        {% endfor %}
+                                                    </select>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="marchandiseDateEntre{{ marchandise.id }}" class="form-label">Date Entree</label>
+                                                    <input type="date" name="dateEntre" class="form-control" id="marchandiseDateEntre{{ marchandise.id }}" value="{{ marchandise.dateEntre }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="marchandiseDateSortie{{ marchandise.id }}" class="form-label">Date Sortie</label>
+                                                    <input type="date" name="dateSortie" class="form-control" id="marchandiseDateSortie{{ marchandise.id }}" value="{{ marchandise.dateSortie }}" required>
+                                                </div>
+                                                <div class="mb-3">
+                                                    <label for="marchandiseQuantite{{ marchandise.id }}" class="form-label">Quantité en Stock</label>
+                                                    <input type="number" name="qte" class="form-control" id="marchandiseQuantite{{ marchandise.id }}" value="{{ marchandise.quantite }}" required>
+                                                </div>
+                                            </div>
+                                            <div class="modal-footer">
+                                                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                                                <button type="submit" class="btn btn-success">Enregistrer les modifications</button>
+                                            </div>
+                                        </form>
+                                        {% else %}
+                                            <span class="text-danger">ID manquant</span>
+                                        {% endif %}
+                                    </div>
+                                </div>
+                            </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center py-4">
+                <i class="bi bi-info-circle-fill me-2"></i> Aucune marchandise enregistrée pour le moment.
+            </div>
+        {% endif %}
+    </section>
+
+<hr>
+<section id="ventes-section" class="mb-5">
+    <div class="section-header">
+        <h3 class="text-dark">Gestion des Ventes</h3>
+        <a href="{% url 'ajouter_vente' %}" class="btn btn-success">
+            <i class="bi bi-plus-circle me-2"></i> Ajouter une vente
+        </a>
+    </div>
+
+    {% if ventes %}
+        <div class="row g-4">
+            {% for vente in ventes %}
+                <div class="col-lg-4 col-md-6">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-body d-flex flex-column">
+                            <h5 class="card-title text-primary">{{ vente.marchandise.nom }}</h5>
+                            <p class="card-text mb-1">
+                                <strong>Quantité :</strong> {{ vente.quantite }}
+                            </p>
+                            <p class="card-text mb-1">
+                                <strong>Montant :</strong> {{ vente.montant }} FCFA
+                            </p>
+                            <p class="card-text mb-1">
+                                <strong>Date :</strong> {{ vente.dateVente|date:"d/m/Y H:i" }}
+                            </p>
+                            <p class="card-text mb-3">
+                                <strong>Caissier :</strong> {{ vente.user.username }}
+                            </p>
+                            <div class="mt-auto d-flex justify-content-between pt-3 border-top">
+                                <a href="{% url 'modifier_vente' vente.id %}" class="btn btn-outline-primary btn-sm">
+                                    <i class="bi bi-pencil me-1"></i> Modifier
+                                </a>
+                                {% if user.is_staff %}
+                                <form action="{% url 'supprimer_vente' vente.id %}" method="post" onsubmit="return confirm('Supprimer cette vente ?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                        <i class="bi bi-trash me-1"></i> Supprimer
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="alert alert-info text-center py-4">
+            <i class="bi bi-info-circle-fill me-2"></i> Aucune vente enregistrée pour le moment.
+        </div>
+    {% endif %}
+</section>
+
+    <div class="toast-container position-fixed bottom-0 end-0 p-3">
+        </div>
+
+</div>
+    <div class="modal fade" id="editUserModal" tabindex="-1" aria-labelledby="editUserModalLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form method="post" action="{% url 'modifierProfil' utilisateur.id %}"> {# This should target the *current* logged-in user's profile update #}
+                {% csrf_token %}
+                <div class="modal-header">
+                    <h5 class="modal-title" id="editUserModalLabel">Modifier mon profil</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="profileNom" class="form-label">Nom d'utilisateur</label>
+                        <input type="text" name="nom" class="form-control" id="profileNom" value="{{ utilisateur.username }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="profileTypeUser" class="form-label">Type de profil</label>
+                        {# This should ideally be read-only or managed by an admin, but kept editable as per original #}
+                        <input type="text" name="typeUser" class="form-control" id="profileTypeUser" value="{{ utilisateur.typeUser }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="profileEmail" class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" id="profileEmail" value="{{ utilisateur.email }}">
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+                    <button type="submit" class="btn btn-success">Enregistrer les modifications</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<script>
+  {% if messages %}
+    {% for message in messages %}
+      document.addEventListener('DOMContentLoaded', () => {
+        let toastType = 'success';
+        const messageTags = "{{ message.tags }}";
+        if (messageTags.includes('error')) toastType = 'danger';
+        else if (messageTags.includes('warning')) toastType = 'warning';
+        else if (messageTags.includes('info')) toastType = 'info';
+        else if (messageTags.includes('debug')) toastType = 'secondary';
+
+        showToast("{{ message|escapejs }}", toastType);
+      });
+    {% endfor %}
+  {% endif %}
+</script>
+
+</body>
+</html>
+

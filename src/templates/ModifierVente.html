@@ -1,0 +1,115 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Modifier Vente</title>
+<script>
+  window.sessionTimeoutLogoutUrl = "{% url 'deconnexion' %}";
+</script>
+    <script src="{% static 'session_time.js' %}"></script>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<div class="container mt-5">
+    <div class="card shadow-lg">
+        <div class="card-header bg-primary text-white">
+            <h4 class="mb-0">Modifier une vente</h4>
+        </div>
+        <div class="card-body">
+
+            {% if erreur %}
+                <div class="alert alert-danger">{{ erreur }}</div>
+            {% endif %}
+
+            <form method="post" class="row g-3">
+                {% csrf_token %}
+
+                <div class="col-md-6">
+                    <label for="marchandise" class="form-label">Marchandise</label>
+                    <select name="marchandise" id="marchandise" class="form-select" required>
+                        {% for m in marchandises %}
+                            <option value="{{ m.id }}"
+                                    data-prix="{{ m.prixUnitaire }}"
+                                    {% if m.id == vente.marchandise.id %}selected{% endif %}>
+                                {{ m.nom }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-6">
+                    <label for="user" class="form-label">Caissier</label>
+                    <select name="user" id="user" class="form-select" required>
+                        {% for u in caissiers %}
+                            <option value="{{ u.id }}" {% if u.id == vente.user.id %}selected{% endif %}>
+                                {{ u.username }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="quantite" class="form-label">Quantité</label>
+                    <input type="number" class="form-control" id="quantite" name="quantite" value="{{ vente.quantite }}" required min="1">
+                </div>
+
+                <div class="col-md-4">
+                    <label for="montant" class="form-label">Montant total (€)</label>
+                    <input type="number" class="form-control" id="montant" name="montant" value="{{ vente.montant }}" step="0.01" readonly>
+                </div>
+
+                <div class="col-md-4">
+                    <label for="dateVente" class="form-label">Date de vente</label>
+                    <input type="datetime-local" class="form-control" name="dateVente"
+                           value="{{ vente.dateVente|date:'Y-m-d\\TH:i' }}" required>
+                </div>
+
+                <div class="col-12 text-end">
+                    <button type="submit" class="btn btn-success">💾 Enregistrer</button>
+                    <a href="{% url 'dashboard' %}" class="btn btn-secondary">↩ Retour</a>
+                </div>
+            </form>
+
+        </div>
+    </div>
+</div>
+
+<!-- JS automatique pour montant -->
+<script>
+    const selectMarchandise = document.getElementById('marchandise');
+    const inputQuantite = document.getElementById('quantite');
+    const inputMontant = document.getElementById('montant');
+
+    function calculerMontant() {
+        const option = selectMarchandise.options[selectMarchandise.selectedIndex];
+        const prixUnitaire = parseFloat(option.dataset.prix || 0);
+        const quantite = parseInt(inputQuantite.value || 0);
+        inputMontant.value = (prixUnitaire * quantite).toFixed(2);
+    }
+
+    selectMarchandise.addEventListener('change', calculerMontant);
+    inputQuantite.addEventListener('input', calculerMontant);
+    window.addEventListener('DOMContentLoaded', calculerMontant);
+
+{% if messages %}
+    {% for message in messages %}
+      document.addEventListener('DOMContentLoaded', () => {
+        let toastType = 'success';
+        const messageTags = "{{ message.tags }}";
+        if (messageTags.includes('error')) toastType = 'danger';
+        else if (messageTags.includes('warning')) toastType = 'warning';
+        else if (messageTags.includes('info')) toastType = 'info';
+        else if (messageTags.includes('debug')) toastType = 'secondary';
+
+        showToast("{{ message|escapejs }}", toastType);
+      });
+    {% endfor %}
+  {% endif %}
+
+</script>
+
+</body>
+</html>
